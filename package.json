@@ -1,0 +1,45 @@
+{
+  "name": "venue-partner-backend",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1040.0",
+    "@aws-sdk/lib-storage": "^3.1040.0",
+    "@google/generative-ai": "^0.24.1",
+    "@mendable/firecrawl-js": "^4.25.2",
+    "@smithy/node-http-handler": "^4.6.1",
+    "aws-sdk": "^2.1693.0",
+    "bcryptjs": "^3.0.3",
+    "cheerio": "^1.2.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.5.2",
+    "jsonwebtoken": "^9.0.3",
+    "mammoth": "^1.12.0",
+    "mongoose": "^9.6.1",
+    "multer": "^2.1.1",
+    "multer-s3": "^3.0.1",
+    "nodemailer": "^8.0.7",
+    "openai": "^6.42.0",
+    "pdf-parse": "^2.4.5",
+    "playwright": "^1.60.0",
+    "puppeteer": "^25.1.0",
+    "socket.io": "^4.8.3",
+    "socket.io-client": "^4.8.3",
+    "stripe": "^22.2.2",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
