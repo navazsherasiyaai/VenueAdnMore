@@ -1,24 +1,24 @@
 const puppeteer = require('puppeteer');
 
 const escapeHtml = (value) => String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#039;');
 
 const formatMoney = (amount, currency = 'AED') => {
-    const value = Number(amount || 0);
-    return `${currency} ${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+  const value = Number(amount || 0);
+  return `${currency} ${value.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
 };
 
 const renderProposalHtml = (proposal, partner = {}) => {
-    const sections = Array.isArray(proposal.sections) ? proposal.sections : [];
-    const lineItems = Array.isArray(proposal.lineItems) ? proposal.lineItems : [];
-    const totals = proposal.totals || {};
-    const currency = totals.currency || 'AED';
+  const sections = Array.isArray(proposal.sections) ? proposal.sections : [];
+  const lineItems = Array.isArray(proposal.lineItems) ? proposal.lineItems : [];
+  const totals = proposal.totals || {};
+  const currency = totals.currency || 'AED';
 
-    return `<!doctype html>
+  return `<!doctype html>
 <html>
 <head>
   <meta charset="utf-8" />
@@ -130,52 +130,54 @@ const renderProposalHtml = (proposal, partner = {}) => {
 };
 
 const proposalToPlainText = (proposal) => [
-    proposal.title,
-    proposal.clientName || proposal.clientCompany,
-    proposal.eventName || proposal.eventType,
-    ...(proposal.sections || []).flatMap(section => [section.title, section.body, ...(section.items || [])]),
-    ...(proposal.nextSteps || [])
+  proposal.title,
+  proposal.clientName || proposal.clientCompany,
+  proposal.eventName || proposal.eventType,
+  ...(proposal.sections || []).flatMap(section => [section.title, section.body, ...(section.items || [])]),
+  ...(proposal.nextSteps || [])
 ].filter(Boolean).join('\n');
 
 const generatePdfBuffer = async (html) => {
-    let browser;
-    try {
-        browser = await puppeteer.launch({
-            headless: 'new',
-            args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
-        });
+  let browser;
+  try {
+    const chromium = await import('@sparticuz/chromium');
+    const puppeteer = await import('puppeteer-core');
+    browser = await puppeteer.launch({
+      headless: 'new',
+      args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+    });
 
-        const page = await browser.newPage();
-        
-        // Use 'load' instead of 'networkidle0' to avoid timeouts on slow/failed external resources
-        // Increased timeout to 60s for stability
-        await page.setContent(html, { 
-            waitUntil: 'load',
-            timeout: 60000 
-        });
+    const page = await browser.newPage();
 
-        const pdf = await page.pdf({
-            format: 'A4',
-            printBackground: true,
-            margin: {
-                top: '0',
-                right: '0',
-                bottom: '0',
-                left: '0'
-            }
-        });
+    // Use 'load' instead of 'networkidle0' to avoid timeouts on slow/failed external resources
+    // Increased timeout to 60s for stability
+    await page.setContent(html, {
+      waitUntil: 'load',
+      timeout: 60000
+    });
 
-        return Buffer.from(pdf);
-    } catch (error) {
-        console.error('PDF Generation Error:', error);
-        throw error;
-    } finally {
-        if (browser) await browser.close();
-    }
+    const pdf = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: {
+        top: '0',
+        right: '0',
+        bottom: '0',
+        left: '0'
+      }
+    });
+
+    return Buffer.from(pdf);
+  } catch (error) {
+    console.error('PDF Generation Error:', error);
+    throw error;
+  } finally {
+    if (browser) await browser.close();
+  }
 };
 
 module.exports = {
-    generatePdfBuffer,
-    proposalToPlainText,
-    renderProposalHtml
+  generatePdfBuffer,
+  proposalToPlainText,
+  renderProposalHtml
 };
